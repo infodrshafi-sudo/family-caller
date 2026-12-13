@@ -26,22 +26,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Accept Android SDK licenses
-        run: |
-          yes | sdkmanager --licenses || true
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK
+      - name: Install Android SDK packages
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q FamilyCallerAndroid-GitHub-Project.zip -d extracted
+          test -f extracted/FamilyCallerAndroid/app/build.gradle
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
-      - name: Extract project ZIP
-        run: |
-          unzip -q FamilyCallerAndroid-GitHub-Project.zip -d extracted
 
       - name: Build APK
         run: |
