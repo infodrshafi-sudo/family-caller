@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PROJECT_DIR: source/FamilyCallerAndroid
+
 jobs:
   build:
     name: Build Android App
@@ -29,14 +32,24 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract project ZIP
+      - name: Extract project
         run: |
-          unzip -q FamilyCallerAndroid-GitHub-Project.zip -d extracted
-          test -f extracted/FamilyCallerAndroid/app/build.gradle
+          unzip -q FamilyCallerAndroid-GitHub-Project.zip -d source
+          test -f "$PROJECT_DIR/app/build.gradle"
+
+      - name: Download Manjari font
+        run: |
+          mkdir -p "$PROJECT_DIR/app/src/main/assets/fonts"
+          curl -fL --retry 3 \
+            https://raw.githubusercontent.com/google/fonts/main/ofl/manjari/Manjari-Regular.ttf \
+            -o "$PROJECT_DIR/app/src/main/assets/fonts/Manjari-Regular.ttf"
+          curl -fL --retry 3 \
+            https://raw.githubusercontent.com/google/fonts/main/ofl/manjari/OFL.txt \
+            -o "$PROJECT_DIR/app/src/main/assets/fonts/OFL.txt"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -45,14 +58,14 @@ jobs:
 
       - name: Build APK
         run: |
-          cd extracted/FamilyCallerAndroid
+          cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FamilyCaller-debug-apk
-          path: extracted/FamilyCallerAndroid/app/build/outputs/apk/debug/app-debug.apk
+          path: source/FamilyCallerAndroid/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
           
